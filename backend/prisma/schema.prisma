@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum EstadoReserva {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+  CANCELADA
+}
+
+model Rol {
+  id       Int       @id @default(autoincrement())
+  nombre   String    @unique
+  usuarios Usuario[]
+
+  @@map("roles")
+}
+
+model Usuario {
+  id               Int       @id @default(autoincrement())
+  nombre           String
+  correo           String    @unique
+  password         String
+  rolId            Int       @map("rol_id")
+  activo           Boolean   @default(true)
+  intentosFallidos Int       @default(0) @map("intentos_fallidos")
+  bloqueadoHasta   DateTime? @map("bloqueado_hasta")
+  creadoEn         DateTime  @default(now()) @map("creado_en")
+
+  rol               Rol            @relation(fields: [rolId], references: [id])
+  espaciosACargo    Espacio[]      @relation("EncargadoEspacio")
+  reservas          Reserva[]      @relation("ReservaUsuario")
+  reservasRevisadas Reserva[]      @relation("ReservaRevisor")
+  notificaciones    Notificacion[]
+
+  @@map("usuarios")
+}
+
+model CategoriaEspacio {
+  id       Int       @id @default(autoincrement())
+  nombre   String    @unique
+  espacios Espacio[]
+
+  @@map("categorias_espacio")
+}
+
+model Espacio {
+  id          Int     @id @default(autoincrement())
+  nombre      String
+  categoriaId Int     @map("categoria_id")
+  encargadoId Int     @map("encargado_id")
+  capacidad   Int
+  ubicacion   String
+  descripcion String?
+  activo      Boolean @default(true)
+
+  categoria CategoriaEspacio @relation(fields: [categoriaId], references: [id])
+  encargado Usuario          @relation("EncargadoEspacio", fields: [encargadoId], references: [id])
+  reservas  Reserva[]
+
+  @@map("espacios")
+}
+
+model Reserva {
+  id            Int           @id @default(autoincrement())
+  usuarioId     Int           @map("usuario_id")
+  espacioId     Int           @map("espacio_id")
+  revisadoPorId Int?          @map("revisado_por_id")
+  fecha         DateTime      @db.Date
+  horaInicio    DateTime      @map("hora_inicio") @db.Time(0)
+  horaFin       DateTime      @map("hora_fin") @db.Time(0)
+  motivo        String
+  estado        EstadoReserva @default(PENDIENTE)
+  motivoRechazo String?       @map("motivo_rechazo")
+  creadoEn      DateTime      @default(now()) @map("creado_en")
+  actualizadoEn DateTime      @updatedAt @map("actualizado_en")
+
+  usuario        Usuario        @relation("ReservaUsuario", fields: [usuarioId], references: [id])
+  espacio        Espacio        @relation(fields: [espacioId], references: [id])
+  revisadoPor    Usuario?       @relation("ReservaRevisor", fields: [revisadoPorId], references: [id])
+  notificaciones Notificacion[]
+
+  @@index([espacioId, fecha, estado])
+  @@map("reservas")
+}
+
+model Notificacion {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int      @map("usuario_id")
+  reservaId Int?     @map("reserva_id")
+  mensaje   String
+  leida     Boolean  @default(false)
+  creadoEn  DateTime @default(now()) @map("creado_en")
+
+  usuario Usuario  @relation(fields: [usuarioId], references: [id])
+  reserva Reserva? @relation(fields: [reservaId], references: [id])
+
+  @@map("notificaciones")
+}
