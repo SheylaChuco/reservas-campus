@@ -31,4 +31,8 @@ function actualizar(id, data) {
   return prisma.espacio.update({ where: { id }, data, include: incluirRelaciones });
 }
 
-module.exports = { listar, contar, buscarPorId, crear, actualizar };
+function contarActivosPorEncargado(encargadoId) {
+  return prisma.espacio.count({ where: { encargadoId, activo: true } });
+}
+
+module.exports = { listar, contar, buscarPorId, crear, actualizar, contarActivosPorEncargado };

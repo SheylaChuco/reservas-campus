@@ -5,32 +5,15 @@ const AppError = require('../utils/AppError');
 const usuarioRepository = require('../repositories/usuario.repository');
 const rolRepository = require('../repositories/rol.repository');
 
+const { sinPassword, normalizarCorreo, validarNuevoUsuario } = require('../utils/usuarios');
+
 const MAX_INTENTOS = 5;
 const MINUTOS_BLOQUEO = 15;
 const SALT_ROUNDS = 10;
-const REGEX_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CREDENCIALES_INCORRECTAS = 'Credenciales incorrectas';
 
-function sinPassword(usuario) {
-  if (!usuario) return usuario;
-  // eslint-disable-next-line no-unused-vars
-  const { password, ...resto } = usuario;
-  return resto;
-}
-
-function normalizarCorreo(correo) {
-  return typeof correo === 'string' ? correo.trim().toLowerCase() : '';
-}
-
-async function registrar({ nombre, correo, password } = {}) {
-  const nombreLimpio = typeof nombre === 'string' ? nombre.trim() : '';
-  const correoLimpio = normalizarCorreo(correo);
-
-  if (!nombreLimpio) throw new AppError(400, 'El nombre es obligatorio');
-  if (!REGEX_CORREO.test(correoLimpio)) throw new AppError(400, 'El correo no tiene un formato válido');
-  if (typeof password !== 'string' || password.length < 8) {
-    throw new AppError(400, 'La contraseña debe tener al menos 8 caracteres');
-  }
+async function registrar(body = {}) {
+  const { nombre: nombreLimpio, correo: correoLimpio, password } = validarNuevoUsuario(body);
 
   const existente = await usuarioRepository.buscarPorCorreo(correoLimpio);
   if (existente) throw new AppError(409, 'El correo ya está registrado');

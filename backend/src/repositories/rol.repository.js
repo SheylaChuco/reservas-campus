@@ -4,4 +4,8 @@ function buscarPorNombre(nombre) {
   return prisma.rol.findUnique({ where: { nombre } });
 }
 
-module.exports = { buscarPorNombre };
+function buscarPorId(id) {
+  return prisma.rol.findUnique({ where: { id } });
+}
+
+module.exports = { buscarPorNombre, buscarPorId };
