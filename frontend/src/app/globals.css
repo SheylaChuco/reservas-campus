@@ -102,6 +102,96 @@
 }
 
 /* Respeta a quienes prefieren menos movimiento: sin animaciones ni transiciones. */
+/* ---------- Calendario (FullCalendar) con los colores del tema ---------- */
+.calendario-campus .fc {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--card);
+  --fc-neutral-bg-color: var(--muted);
+  --fc-today-bg-color: color-mix(in oklch, var(--primary-soft) 60%, transparent);
+  --fc-now-indicator-color: oklch(57.7% 0.245 27.325); /* red-600 */
+  --fc-button-text-color: var(--foreground);
+  --fc-button-bg-color: var(--card);
+  --fc-button-border-color: var(--border);
+  --fc-button-hover-bg-color: var(--primary-soft);
+  --fc-button-hover-border-color: var(--primary-softer);
+  --fc-button-active-bg-color: var(--primary);
+  --fc-button-active-border-color: var(--primary);
+  font-size: 0.875rem;
+}
+.calendario-campus .fc .fc-button {
+  border-radius: calc(var(--radius) - 4px);
+  font-weight: 500;
+  padding: 0.375rem 0.75rem;
+  box-shadow: none;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.calendario-campus .fc .fc-button-primary:hover {
+  color: var(--primary-strong);
+}
+.calendario-campus .fc .fc-button-primary:not(:disabled).fc-button-active,
+.calendario-campus .fc .fc-button-primary:not(:disabled):active {
+  color: var(--primary-foreground);
+}
+.calendario-campus .fc .fc-button-primary:focus-visible,
+.calendario-campus .fc .fc-button-primary:not(:disabled).fc-button-active:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+.calendario-campus .fc .fc-button-primary:focus:not(:focus-visible) {
+  box-shadow: none;
+}
+.calendario-campus .fc .fc-toolbar-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.calendario-campus .fc .fc-col-header-cell-cushion,
+.calendario-campus .fc .fc-daygrid-day-number {
+  color: inherit;
+  text-decoration: none;
+  text-transform: capitalize;
+}
+.calendario-campus .fc .fc-timegrid-slot-label,
+.calendario-campus .fc .fc-col-header-cell {
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+.calendario-campus .fc .fc-event {
+  cursor: pointer;
+  border-radius: 6px;
+  transition: box-shadow 0.2s, filter 0.2s;
+}
+.calendario-campus .fc .fc-event:hover {
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  filter: brightness(0.98);
+}
+.calendario-campus .evento-ocupado {
+  --fc-event-bg-color: var(--primary-softer);
+  --fc-event-border-color: color-mix(in oklch, var(--primary) 35%, var(--primary-softer));
+  --fc-event-text-color: var(--primary-strong);
+}
+.calendario-campus .evento-mio {
+  --fc-event-bg-color: var(--primary);
+  --fc-event-border-color: var(--primary-strong);
+  --fc-event-text-color: var(--primary-foreground);
+}
+.calendario-campus.permite-reservar .fc .fc-timegrid-slot-lane {
+  cursor: pointer;
+}
+.calendario-campus .fc .fc-daygrid-day {
+  cursor: pointer;
+}
+@media (max-width: 639px) {
+  .calendario-campus .fc .fc-toolbar {
+    gap: 0.5rem;
+  }
+  .calendario-campus .fc .fc-toolbar-title {
+    font-size: 1rem;
+  }
+  .calendario-campus .fc .fc-button {
+    padding: 0.375rem 0.6rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

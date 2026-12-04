@@ -101,6 +101,23 @@ function listarAprobadasPorFecha(espacioId, fecha) {
   });
 }
 
+// Reservas APROBADAS del espacio entre dos fechas (incluidas), para el calendario.
+function listarAprobadasEnRango(espacioId, desde, hasta) {
+  return prisma.reserva.findMany({
+    where: { espacioId, estado: 'APROBADA', fecha: { gte: desde, lte: hasta } },
+    select: {
+      id: true,
+      fecha: true,
+      horaInicio: true,
+      horaFin: true,
+      motivo: true,
+      usuarioId: true,
+      usuario: { select: { nombre: true } },
+    },
+    orderBy: [{ fecha: 'asc' }, { horaInicio: 'asc' }],
+  });
+}
+
 module.exports = {
   buscarPorId,
   crear,
@@ -113,4 +130,5 @@ module.exports = {
   contarPendientes,
   contarFuturasActivas,
   listarAprobadasPorFecha,
+  listarAprobadasEnRango,
 };

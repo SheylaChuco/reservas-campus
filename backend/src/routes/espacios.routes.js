@@ -10,6 +10,7 @@ router.use(verificarToken);
 router.get('/', espacioController.listar);
 router.get('/:id', espacioController.obtener);
 router.get('/:id/disponibilidad', espacioController.disponibilidad);
+router.get('/:id/calendario', espacioController.calendario);
 router.post('/', permitirRoles('ADMIN'), espacioController.crear);
 router.put('/:id', permitirRoles('ADMIN'), espacioController.actualizar);
 router.patch('/:id/desactivar', permitirRoles('ADMIN'), espacioController.desactivar);

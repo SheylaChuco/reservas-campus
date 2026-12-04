@@ -1,7 +1,7 @@
 const AppError = require('../utils/AppError');
 const { parsearId, textoObligatorio, parsearFecha } = require('../utils/validaciones');
 const { obtenerPaginacion, respuestaPaginada } = require('../utils/paginacion');
-const { hoyComoFecha, formatearHora } = require('../utils/fechas');
+const { hoyComoFecha, formatearHora, formatearFecha } = require('../utils/fechas');
 const espacioRepository = require('../repositories/espacio.repository');
 const categoriaRepository = require('../repositories/categoria.repository');
 const usuarioRepository = require('../repositories/usuario.repository');
@@ -122,4 +122,38 @@ async function disponibilidad(idParam, fechaTexto) {
   };
 }
 
-module.exports = { listar, obtener, crear, actualizar, desactivar, disponibilidad };
+const MAX_DIAS_CALENDARIO = 62;
+const MS_POR_DIA = 24 * 60 * 60 * 1000;
+
+// Reservas APROBADAS del espacio entre `desde` y `hasta` (incluidos), para el calendario.
+// El nombre del solicitante y el motivo solo se envían al ADMIN o al encargado del espacio.
+async function calendario(usuario, idParam, query = {}) {
+  const id = parsearId(idParam);
+  const desde = parsearFecha(query.desde, 'desde');
+  const hasta = parsearFecha(query.hasta, 'hasta');
+  if (desde > hasta) throw new AppError(400, 'La fecha desde no puede ser posterior a la fecha hasta');
+  const dias = (hasta - desde) / MS_POR_DIA + 1;
+  if (dias > MAX_DIAS_CALENDARIO) {
+    throw new AppError(400, `El rango no puede pasar de ${MAX_DIAS_CALENDARIO} días`);
+  }
+
+  const espacio = await obtenerOFallar(id);
+  const veDetalle = usuario.rol === 'ADMIN' || espacio.encargadoId === usuario.id;
+
+  const reservas = await reservaRepository.listarAprobadasEnRango(id, desde, hasta);
+  return {
+    espacioId: id,
+    desde: query.desde,
+    hasta: query.hasta,
+    reservas: reservas.map((r) => ({
+      id: r.id,
+      fecha: formatearFecha(r.fecha),
+      horaInicio: formatearHora(r.horaInicio),
+      horaFin: formatearHora(r.horaFin),
+      esMia: r.usuarioId === usuario.id,
+      ...(veDetalle ? { solicitante: r.usuario.nombre, motivo: r.motivo } : {}),
+    })),
+  };
+}
+
+module.exports = { listar, obtener, crear, actualizar, desactivar, disponibilidad, calendario };

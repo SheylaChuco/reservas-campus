@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Marca } from "@/components/layout/Marca";
+import { ContadorNoLeidas } from "@/components/layout/ContadorNoLeidas";
 import { hrefActivo, itemsDeNavegacion } from "@/lib/navegacion";
 import { ETIQUETA_ROL, rutaPanel } from "@/lib/roles";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
  * Contenido de la navegación (se usa en la barra lateral de escritorio y en el sheet del celular).
  * Recibe los datos por props; no llama al API.
  */
-export function NavegacionLateral({ usuario, cargando, onCerrarSesion, onNavegar }) {
+export function NavegacionLateral({ usuario, cargando, noLeidas = 0, onCerrarSesion, onNavegar }) {
   const pathname = usePathname();
   const rol = usuario?.rol?.nombre;
   const items = itemsDeNavegacion(rol);
@@ -53,7 +54,8 @@ export function NavegacionLateral({ usuario, cargando, onCerrarSesion, onNavegar
                     )}
                   >
                     <Icono className="size-4 shrink-0" aria-hidden="true" />
-                    {etiqueta}
+                    <span className="flex-1">{etiqueta}</span>
+                    {href === "/notificaciones" && <ContadorNoLeidas total={noLeidas} />}
                   </Link>
                 </li>
               );

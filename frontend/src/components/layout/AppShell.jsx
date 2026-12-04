@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Menu } from "lucide-react";
+import Link from "next/link";
+import { Bell, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -13,16 +14,27 @@ import {
 } from "@/components/ui/sheet";
 import { Marca } from "@/components/layout/Marca";
 import { NavegacionLateral } from "@/components/layout/NavegacionLateral";
+import { ContadorNoLeidas } from "@/components/layout/ContadorNoLeidas";
+import { NotificacionesProvider, useNotificaciones } from "@/context/NotificacionesContext";
 import { useAuth } from "@/context/AuthContext";
 import { rutaPanel } from "@/lib/roles";
 
 // Estructura de las pantallas con sesión: barra lateral en escritorio y menú tipo sheet en celular.
 export function AppShell({ children }) {
+  return (
+    <NotificacionesProvider>
+      <Estructura>{children}</Estructura>
+    </NotificacionesProvider>
+  );
+}
+
+function Estructura({ children }) {
   const { usuario, cargando, logout } = useAuth();
+  const { noLeidas } = useNotificaciones();
   const [menuAbierto, setMenuAbierto] = useState(false);
   const rol = usuario?.rol?.nombre;
 
-  const propsNavegacion = { usuario, cargando, onCerrarSesion: logout };
+  const propsNavegacion = { usuario, cargando, noLeidas, onCerrarSesion: logout };
 
   return (
     <div className="min-h-dvh bg-background">
@@ -55,6 +67,14 @@ export function AppShell({ children }) {
           </SheetContent>
         </Sheet>
         <Marca href={rol ? rutaPanel(rol) : "/"} />
+        {usuario && (
+          <Button asChild variant="ghost" size="icon" className="relative ml-auto">
+            <Link href="/notificaciones" aria-label="Notificaciones">
+              <Bell className="size-5" aria-hidden="true" />
+              <ContadorNoLeidas total={noLeidas} className="absolute -top-0.5 -right-0.5 min-w-4 px-1 text-[10px]" />
+            </Link>
+          </Button>
+        )}
       </header>
 
       <main id="contenido" className="lg:pl-64">

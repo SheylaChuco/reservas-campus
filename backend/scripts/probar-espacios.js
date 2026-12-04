@@ -164,6 +164,61 @@ async function main() {
     esperar(await api('GET', `/espacios/${espacioId}/disponibilidad`, null, estudiante.token), 400);
   });
 
+  // ---------- Calendario ----------
+  const fechaMas = (dias) => new Date(Date.now() + dias * 24 * 60 * 60 * 1000).toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
+
+  await prueba('GET /espacios/:id/calendario con rango válido -> 200', async () => {
+    const r = await api('GET', `/espacios/${espacioId}/calendario?desde=${fechaMas(0)}&hasta=${fechaMas(30)}`, null, estudiante.token);
+    esperar(r, 200);
+    if (!Array.isArray(r.data.reservas)) throw new Error('falta el arreglo reservas');
+  });
+
+  await prueba('GET /espacios/:id/calendario sin fechas -> 400', async () => {
+    esperar(await api('GET', `/espacios/${espacioId}/calendario`, null, estudiante.token), 400);
+  });
+
+  await prueba('GET /espacios/:id/calendario con rango de más de 62 días -> 400', async () => {
+    esperar(await api('GET', `/espacios/${espacioId}/calendario?desde=${fechaMas(0)}&hasta=${fechaMas(62)}`, null, estudiante.token), 400);
+  });
+
+  await prueba('GET /espacios/:id/calendario con desde > hasta -> 400', async () => {
+    esperar(await api('GET', `/espacios/${espacioId}/calendario?desde=${fechaMas(5)}&hasta=${fechaMas(1)}`, null, estudiante.token), 400);
+  });
+
+  await prueba('GET /espacios/999999999/calendario -> 404', async () => {
+    esperar(await api('GET', `/espacios/999999999/calendario?desde=${fechaMas(0)}&hasta=${fechaMas(7)}`, null, estudiante.token), 404);
+  });
+
+  await prueba('Calendario: el ESTUDIANTE no recibe nombre ni motivo de reservas ajenas; el encargado sí', async () => {
+    const base = { espacioId, fecha: new Date(`${mañanaTexto()}T00:00:00.000Z`), estado: 'APROBADA' };
+    const ajena = await prisma.reserva.create({
+      data: { ...base, usuarioId: admin.usuario.id, motivo: 'Motivo privado', horaInicio: new Date('1970-01-01T08:00:00.000Z'), horaFin: new Date('1970-01-01T09:00:00.000Z') },
+    });
+    const propia = await prisma.reserva.create({
+      data: { ...base, usuarioId: estudiante.usuario.id, motivo: 'Mi motivo', horaInicio: new Date('1970-01-01T14:00:00.000Z'), horaFin: new Date('1970-01-01T15:00:00.000Z') },
+    });
+    creados.reservas.push(ajena.id, propia.id);
+    try {
+      const ruta = `/espacios/${espacioId}/calendario?desde=${fechaMas(0)}&hasta=${fechaMas(7)}`;
+      const est = await api('GET', ruta, null, estudiante.token);
+      esperar(est, 200);
+      const a = est.data.reservas.find((x) => x.id === ajena.id);
+      const m = est.data.reservas.find((x) => x.id === propia.id);
+      if (!a || !m) throw new Error('faltan reservas en la respuesta');
+      if ('solicitante' in a || 'motivo' in a) throw new Error(`el estudiante recibió datos ajenos: ${JSON.stringify(a)}`);
+      if (a.esMia !== false || m.esMia !== true) throw new Error('esMia incorrecto');
+      if (a.horaInicio !== '08:00' || a.horaFin !== '09:00' || a.fecha !== mañanaTexto()) throw new Error('formato de fecha u hora incorrecto');
+
+      const enc = await api('GET', ruta, null, encargado.token);
+      esperar(enc, 200);
+      const ae = enc.data.reservas.find((x) => x.id === ajena.id);
+      if (!ae?.solicitante || ae.motivo !== 'Motivo privado') throw new Error('el encargado no recibió solicitante y motivo');
+    } finally {
+      await prisma.reserva.deleteMany({ where: { id: { in: [ajena.id, propia.id] } } });
+      creados.reservas = creados.reservas.filter((id) => id !== ajena.id && id !== propia.id);
+    }
+  });
+
   // Extra: con una reserva futura no se debe poder desactivar
   await prueba('PATCH /espacios/:id/desactivar con reserva futura -> 409', async () => {
     const reserva = await prisma.reserva.create({

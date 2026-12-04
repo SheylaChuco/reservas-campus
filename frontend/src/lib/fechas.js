@@ -82,3 +82,56 @@ export function minutosAHora(minutos) {
   const m = String(minutos % 60).padStart(2, "0");
   return `${h}:${m}`;
 }
+
+/** Date -> "YYYY-MM-DD" con la fecha local del navegador (sin pasar por UTC). */
+export function fechaLocalTexto(fecha) {
+  const m = String(fecha.getMonth() + 1).padStart(2, "0");
+  const d = String(fecha.getDate()).padStart(2, "0");
+  return `${fecha.getFullYear()}-${m}-${d}`;
+}
+
+/** Date -> "HH:mm" con la hora local del navegador. */
+export function horaLocalTexto(fecha) {
+  return `${String(fecha.getHours()).padStart(2, "0")}:${String(fecha.getMinutes()).padStart(2, "0")}`;
+}
+
+const FORMATO_FECHA_HORA = new Intl.DateTimeFormat("es-PE", {
+  timeZone: ZONA_HORARIA,
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Fecha y hora completas de un instante ISO (por ejemplo creadoEn), en hora de Lima. */
+export function formatearFechaHora(iso) {
+  return FORMATO_FECHA_HORA.format(new Date(iso));
+}
+
+/**
+ * Instante ISO -> texto relativo: "hace un momento", "hace 5 min", "hace 3 h", "ayer a las 14:05"
+ * o, si es más antiguo, la fecha ("jueves 3 de diciembre, 14:05").
+ */
+export function tiempoRelativo(iso, ahora = new Date()) {
+  const instante = new Date(iso);
+  const minutos = Math.floor((ahora - instante) / 60000);
+  if (minutos < 1) return "hace un momento";
+  if (minutos < 60) return `hace ${minutos} min`;
+  if (minutos < 6 * 60) return `hace ${Math.floor(minutos / 60)} h`;
+
+  const dia = instante.toLocaleDateString("en-CA", { timeZone: ZONA_HORARIA });
+  const hora = instante.toLocaleTimeString("en-GB", {
+    timeZone: ZONA_HORARIA,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const hoy = ahora.toLocaleDateString("en-CA", { timeZone: ZONA_HORARIA });
+  const ayer = new Date(ahora.getTime() - 24 * 60 * 60 * 1000).toLocaleDateString("en-CA", { timeZone: ZONA_HORARIA });
+  if (dia === hoy) return `hoy a las ${hora}`;
+  if (dia === ayer) return `ayer a las ${hora}`;
+  return `${formatearFechaLarga(dia)}, ${hora}`;
+}

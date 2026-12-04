@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Clock, Loader2, Send, TriangleAlert } from "lucide-react";
@@ -20,7 +20,8 @@ import { FiltrosEspacio, TODAS } from "@/components/reservas/FiltrosEspacio";
 import { DetalleEspacio } from "@/components/reservas/DetalleEspacio";
 import { DisponibilidadDia } from "@/components/reservas/DisponibilidadDia";
 import { useCarga } from "@/hooks/useCarga";
-import { listarEspacios, obtenerDisponibilidad } from "@/lib/espacios";
+import { useValorDiferido } from "@/hooks/useValorDiferido";
+import { listarEspacios, obtenerDisponibilidad, obtenerEspacio } from "@/lib/espacios";
 import { crearReserva } from "@/lib/reservas";
 import { formatearFechaLarga, formatearHorario, hoyTexto, seCruzan } from "@/lib/fechas";
 import {
@@ -34,6 +35,18 @@ import {
 import { esquemaReserva } from "@/lib/validaciones/reserva";
 
 const HORAS_INICIO = opcionesHoraInicio(); // 07:00 ... 21:30
+
+// Valores que llegan en la URL desde el calendario (?espacioId=&fecha=&horaInicio=). Lo inválido se ignora.
+function leerParametros(params) {
+  const espacioId = params.get("espacioId") ?? "";
+  const fecha = params.get("fecha") ?? "";
+  const horaInicio = params.get("horaInicio") ?? "";
+  return {
+    espacioId: /^\d+$/.test(espacioId) ? espacioId : "",
+    fecha: /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha : "",
+    horaInicio: HORAS_INICIO.includes(horaInicio) ? horaInicio : "",
+  };
+}
 
 function Paso({ numero, titulo, descripcion, children }) {
   return (
@@ -52,18 +65,10 @@ function Paso({ numero, titulo, descripcion, children }) {
   );
 }
 
-// Espera un momento antes de buscar, para no llamar al API en cada tecla.
-function useValorDiferido(valor, ms = 300) {
-  const [diferido, setDiferido] = useState(valor);
-  useEffect(() => {
-    const t = setTimeout(() => setDiferido(valor), ms);
-    return () => clearTimeout(t);
-  }, [valor, ms]);
-  return diferido;
-}
-
 export function NuevaReservaForm() {
   const router = useRouter();
+  const params = useSearchParams();
+  const [inicial] = useState(() => leerParametros(params));
   const [errorApi, setErrorApi] = useState(null);
   const [hoy, setHoy] = useState("");
   const [busqueda, setBusqueda] = useState("");
@@ -75,12 +80,23 @@ export function NuevaReservaForm() {
 
   const form = useForm({
     resolver: zodResolver(esquemaReserva),
-    defaultValues: { espacioId: "", fecha: "", horaInicio: "", horaFin: "", motivo: "" },
+    defaultValues: { ...inicial, horaFin: "", motivo: "" },
   });
   const [espacioId, fecha, horaInicio, horaFin] = useWatch({
     control: form.control,
     name: ["espacioId", "fecha", "horaInicio", "horaFin"],
   });
+
+  // Si el espacio vino en la URL, se piden sus datos para mostrar su tarjeta.
+  const precargado = useCarga(inicial.espacioId ? `precargado|${inicial.espacioId}` : null, (signal) =>
+    obtenerEspacio(inicial.espacioId, { signal }),
+  );
+  const { setValue, getValues } = form;
+  useEffect(() => {
+    if (getValues("espacioId") !== inicial.espacioId) return; // el usuario ya eligió otro
+    if (precargado.datos?.activo) setEspacio(precargado.datos);
+    else if (precargado.datos || precargado.error) setValue("espacioId", ""); // desactivado o inexistente
+  }, [precargado.datos, precargado.error, inicial.espacioId, getValues, setValue]);
 
   // --- Espacios (solo activos; el API los filtra por categoría y nombre) ---
   const textoBuscado = useValorDiferido(busqueda.trim());

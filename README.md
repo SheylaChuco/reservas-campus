@@ -243,6 +243,7 @@ Todas las rutas empiezan con `/api`. Las que piden un rol necesitan el header `A
 | GET | `/api/espacios` | Cualquier usuario con sesión | Lista paginada. Filtros: `?categoriaId=`, `?activo=true\|false` (por defecto solo activos), `?q=` (nombre). |
 | GET | `/api/espacios/:id` | Cualquier usuario con sesión | Detalle de un espacio con su categoría y encargado. |
 | GET | `/api/espacios/:id/disponibilidad?fecha=YYYY-MM-DD` | Cualquier usuario con sesión | Horarios ocupados (reservas aprobadas) del espacio en esa fecha. |
+| GET | `/api/espacios/:id/calendario?desde=YYYY-MM-DD&hasta=YYYY-MM-DD` | Cualquier usuario con sesión | Reservas aprobadas del espacio en el rango (máximo 62 días), con `id`, `fecha`, `horaInicio`, `horaFin` y `esMia`. Solo el ADMIN y el encargado del espacio reciben además `solicitante` y `motivo`. |
 | POST | `/api/espacios` | ADMIN | Crea un espacio. Body: `nombre`, `categoriaId`, `encargadoId`, `capacidad`, `ubicacion`, `descripcion` (opcional). |
 | PUT | `/api/espacios/:id` | ADMIN | Edita un espacio (mismos campos que al crear). |
 | PATCH | `/api/espacios/:id/desactivar` | ADMIN | Desactiva el espacio si no tiene reservas futuras. |
@@ -391,7 +392,7 @@ En `backend/scripts/` hay cuatro scripts que prueban la API con `fetch`:
 | Script | Qué prueba |
 |---|---|
 | `probar-auth.js` | Registro, inicio de sesión, bloqueo por intentos fallidos y `/auth/me`. |
-| `probar-espacios.js` | Categorías, espacios, disponibilidad y desactivación. |
+| `probar-espacios.js` | Categorías, espacios, disponibilidad, calendario y desactivación. |
 | `probar-reservas.js` | Crear, aprobar, rechazar y cancelar reservas, reglas de duración y horario, cruces de horario y notificaciones. |
 | `probar-admin.js` | Gestión de usuarios, notificaciones y reportes. |
 

@@ -16,3 +16,17 @@ export function listarEspacios({ categoriaId, q, page, limit = LIMITE_MAXIMO, si
 export function obtenerDisponibilidad(espacioId, fecha, { signal } = {}) {
   return api(`/espacios/${espacioId}/disponibilidad`, { query: { fecha }, signal });
 }
+
+/** GET /espacios/:id -> espacio con categoria y encargado (también si está desactivado). */
+export function obtenerEspacio(id, { signal } = {}) {
+  return api(`/espacios/${id}`, { signal });
+}
+
+/**
+ * GET /espacios/:id/calendario?desde=&hasta= (máximo 62 días) ->
+ * { espacioId, desde, hasta, reservas: [{ id, fecha, horaInicio, horaFin, esMia, solicitante?, motivo? }] }.
+ * Solo las reservas APROBADAS. `solicitante` y `motivo` llegan únicamente al ADMIN y al encargado del espacio.
+ */
+export function obtenerCalendario(espacioId, desde, hasta, { signal } = {}) {
+  return api(`/espacios/${espacioId}/calendario`, { query: { desde, hasta }, signal });
+}

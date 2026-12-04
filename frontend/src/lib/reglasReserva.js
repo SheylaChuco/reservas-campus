@@ -55,3 +55,8 @@ export function duracionMinutos(horaInicio, horaFin) {
   if (!horaInicio || !horaFin) return 0;
   return Math.max(horaEnMinutos(horaFin) - horaEnMinutos(horaInicio), 0);
 }
+
+/** 30 -> "00:30:00" (formato de duración que usa el calendario). */
+export function minutosComoDuracion(minutos) {
+  return `${minutosAHora(minutos)}:00`;
+}
