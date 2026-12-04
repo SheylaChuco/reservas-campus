@@ -140,6 +140,26 @@ async function main() {
     esperar(await api('POST', '/reservas', reserva('12:00', '11:00'), estudiante.token), 400);
   });
 
+  // ---------- Duración y horario (config/reservas.js) ----------
+  const reglas = [
+    ['Duración de 3 horas (08:00-11:00) -> 400', '08:00', '11:00'],
+    ['Duración de 15 minutos (08:00-08:15) -> 400', '08:00', '08:15'],
+    ['Hora que no es múltiplo de 30 (09:10-10:10) -> 400', '09:10', '10:10'],
+    ['Inicio antes de la apertura (06:30-07:30) -> 400', '06:30', '07:30'],
+    ['Fin después del cierre (21:00-22:30) -> 400', '21:00', '22:30'],
+  ];
+  for (const [nombre, inicio, fin] of reglas) {
+    await prueba(nombre, async () => {
+      const r = await api('POST', '/reservas', reserva(inicio, fin), estudiante.token);
+      esperar(r, 400);
+      return r.data.error;
+    });
+  }
+
+  await prueba('Duración de exactamente 2 horas (19:00-21:00) -> 201', async () => {
+    esperar(await api('POST', '/reservas', reserva('19:00', '21:00'), estudiante.token), 201);
+  });
+
   await prueba('Fecha pasada -> 400', async () => {
     esperar(await api('POST', '/reservas', reserva('08:00', '09:00', { fecha: fechaLima(-1) }), estudiante.token), 400);
   });

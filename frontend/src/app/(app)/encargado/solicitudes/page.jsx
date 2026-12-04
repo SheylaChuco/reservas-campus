@@ -1,4 +1,5 @@
-import { EnConstruccion } from "@/components/comun/EnConstruccion";
+import { EncabezadoPagina } from "@/components/comun/EncabezadoPagina";
+import { ListaSolicitudes } from "@/components/reservas/ListaSolicitudes";
 
 export const metadata = {
   title: "Solicitudes",
@@ -6,5 +7,13 @@ export const metadata = {
 };
 
 export default function SolicitudesPage() {
-  return <EnConstruccion titulo="Solicitudes" />;
+  return (
+    <section className="animate-fade-in">
+      <EncabezadoPagina
+        titulo="Solicitudes"
+        descripcion="Reservas pendientes de los espacios a tu cargo, de la más próxima a la más lejana."
+      />
+      <ListaSolicitudes />
+    </section>
+  );
 }

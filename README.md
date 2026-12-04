@@ -162,6 +162,19 @@ El ADMIN y el ENCARGADO no pueden crear reservas.
 
 ## Reglas de negocio importantes
 
+**Duración y horario**
+
+Las reglas están en `backend/src/config/reservas.js` y se validan al crear una reserva (400 con un mensaje claro si no se cumplen):
+
+| Regla | Valor |
+|---|---|
+| Duración mínima | 30 minutos |
+| Duración máxima | 2 horas |
+| Bloques | Las horas de inicio y fin deben ser múltiplos de 30 minutos (08:00, 08:30, ...). |
+| Horario del campus | Se puede empezar desde las 07:00 y terminar hasta las 22:00. |
+
+El frontend usa las mismas constantes en `frontend/src/lib/reglasReserva.js` para armar las opciones de hora; si se cambia una, hay que cambiar la otra.
+
 **Cruce de horarios**
 
 - Solo las reservas **APROBADAS** bloquean un horario. Las PENDIENTE, RECHAZADA y CANCELADA no bloquean.
@@ -379,7 +392,7 @@ En `backend/scripts/` hay cuatro scripts que prueban la API con `fetch`:
 |---|---|
 | `probar-auth.js` | Registro, inicio de sesión, bloqueo por intentos fallidos y `/auth/me`. |
 | `probar-espacios.js` | Categorías, espacios, disponibilidad y desactivación. |
-| `probar-reservas.js` | Crear, aprobar, rechazar y cancelar reservas, cruces de horario y notificaciones. |
+| `probar-reservas.js` | Crear, aprobar, rechazar y cancelar reservas, reglas de duración y horario, cruces de horario y notificaciones. |
 | `probar-admin.js` | Gestión de usuarios, notificaciones y reportes. |
 
 Para correrlos, deja el servidor encendido en una terminal y en otra ejecuta:

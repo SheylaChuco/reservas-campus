@@ -6,6 +6,13 @@ const reservaRepository = require('../repositories/reserva.repository');
 const espacioRepository = require('../repositories/espacio.repository');
 const { enTransaccion } = require('../repositories/transaccion');
 const notificacionService = require('./notificacion.service');
+const {
+  DURACION_MIN_MINUTOS,
+  DURACION_MAX_MINUTOS,
+  INTERVALO_MINUTOS,
+  HORA_APERTURA,
+  HORA_CIERRE,
+} = require('../config/reservas');
 
 const ESTADOS = ['PENDIENTE', 'APROBADA', 'RECHAZADA', 'CANCELADA'];
 const REGEX_HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -18,6 +25,43 @@ function parsearHora(valor, campo) {
     throw new AppError(400, `El campo ${campo} es obligatorio y debe tener el formato HH:mm`);
   }
   return valor;
+}
+
+// "HH:mm" -> minutos desde la medianoche.
+function enMinutos(hora) {
+  const [h, m] = hora.split(':').map(Number);
+  return h * 60 + m;
+}
+
+// 30 -> "30 minutos", 120 -> "2 horas", 90 -> "1 h 30 min".
+function textoDuracion(minutos) {
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  if (horas === 0) return `${resto} minutos`;
+  if (resto === 0) return `${horas} ${horas === 1 ? 'hora' : 'horas'}`;
+  return `${horas} h ${resto} min`;
+}
+
+// Reglas de duración y horario (config/reservas.js). Se asume horaInicio < horaFin.
+function validarDuracionYHorario(horaInicio, horaFin) {
+  const duracion = enMinutos(horaFin) - enMinutos(horaInicio);
+  if (duracion < DURACION_MIN_MINUTOS) {
+    throw new AppError(400, `La reserva debe durar como mínimo ${textoDuracion(DURACION_MIN_MINUTOS)}`);
+  }
+  if (duracion > DURACION_MAX_MINUTOS) {
+    throw new AppError(400, `La reserva puede durar como máximo ${textoDuracion(DURACION_MAX_MINUTOS)}`);
+  }
+  for (const [hora, campo] of [[horaInicio, 'La hora de inicio'], [horaFin, 'La hora de fin']]) {
+    if (enMinutos(hora) % INTERVALO_MINUTOS !== 0) {
+      throw new AppError(400, `${campo} debe ir en bloques de ${textoDuracion(INTERVALO_MINUTOS)}; ${hora} no es válida`);
+    }
+  }
+  if (horaInicio < HORA_APERTURA) {
+    throw new AppError(400, `La reserva no puede empezar antes de las ${HORA_APERTURA}`);
+  }
+  if (horaFin > HORA_CIERRE) {
+    throw new AppError(400, `La reserva no puede terminar después de las ${HORA_CIERRE}`);
+  }
 }
 
 // Devuelve fecha y horas como texto legible para el frontend.
@@ -65,6 +109,7 @@ async function crear(usuario, body = {}) {
   if (horaInicio >= horaFin) {
     throw new AppError(400, 'La hora de inicio debe ser menor que la hora de fin');
   }
+  validarDuracionYHorario(horaInicio, horaFin);
   if (yaEmpezo(body.fecha, horaInicio)) {
     throw new AppError(400, 'No se puede reservar en una fecha u hora que ya pasó');
   }
