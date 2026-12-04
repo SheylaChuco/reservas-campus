@@ -1,0 +1,114 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Las clases dark: solo se activan con la clase .dark (no con la preferencia del sistema). */
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Paleta (valores de Tailwind v4 en OKLCH):
+  - primario teal-600, hover teal-700, fondos suaves teal-50 / teal-100
+  - fondo general gray-50, tarjetas blancas, texto gray-800
+*/
+:root {
+  --radius: 0.75rem;
+
+  --background: oklch(98.5% 0.002 247.839); /* gray-50 */
+  --foreground: oklch(27.8% 0.033 256.848); /* gray-800 */
+
+  --card: oklch(100% 0 0);
+  --card-foreground: oklch(27.8% 0.033 256.848);
+  --popover: oklch(100% 0 0);
+  --popover-foreground: oklch(27.8% 0.033 256.848);
+
+  --primary: oklch(60% 0.118 184.704); /* teal-600 */
+  --primary-hover: oklch(51.1% 0.096 186.391); /* teal-700 */
+  --primary-soft: oklch(98.4% 0.014 180.72); /* teal-50 */
+  --primary-softer: oklch(95.3% 0.051 180.801); /* teal-100 */
+  --primary-strong: oklch(43.7% 0.078 188.216); /* teal-800, texto sobre fondos teal suaves */
+  --primary-foreground: oklch(100% 0 0);
+
+  --secondary: oklch(96.7% 0.003 264.542); /* gray-100 */
+  --secondary-foreground: oklch(27.8% 0.033 256.848);
+
+  --muted: oklch(96.7% 0.003 264.542); /* gray-100 */
+  --muted-foreground: oklch(44.6% 0.03 256.802); /* gray-600 */
+
+  --accent: oklch(98.4% 0.014 180.72); /* teal-50 */
+  --accent-foreground: oklch(43.7% 0.078 188.216); /* teal-800 */
+
+  --destructive: oklch(57.7% 0.245 27.325); /* red-600 */
+
+  --border: oklch(92.8% 0.006 264.531); /* gray-200 */
+  --input: oklch(87.2% 0.01 258.338); /* gray-300 */
+  --ring: oklch(60% 0.118 184.704); /* teal-600 */
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-softer: var(--primary-softer);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+/* Animación de aparición al cargar las páginas: clase animate-fade-in */
+@theme {
+  --animate-fade-in: fade-in 0.35s ease-out both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Respeta a quienes prefieren menos movimiento: sin animaciones ni transiciones. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
