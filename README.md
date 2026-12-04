@@ -319,19 +319,42 @@ npx prisma db seed            # crea roles, admin, usuarios demo, categorías y 
 npm run dev                   # servidor con nodemon
 ```
 
-Para producción se usa `npm start`.
+Scripts de `backend/package.json`:
+
+| Script | Qué hace |
+|---|---|
+| `npm run dev` | Levanta el servidor con nodemon (se reinicia al guardar cambios). |
+| `npm start` | Levanta el servidor con `node src/server.js` (producción). |
+| `npm run build` | `prisma generate && prisma migrate deploy`: genera el cliente de Prisma y aplica las migraciones pendientes. |
+
+El servidor escucha en `0.0.0.0` y en el puerto de la variable `PORT`.
+
+**Despliegue en Render**
+
+El backend está preparado para Render como *Web Service*:
+
+| Campo en Render | Valor |
+|---|---|
+| Root Directory | `backend` |
+| Build Command | `npm install && npm run build` |
+| Start Command | `npm start` |
+
+- `prisma` está en `dependencies` (no en `devDependencies`) porque Render lo necesita al compilar.
+- `package.json` pide Node 20 o más (`"engines": { "node": ">=20" }`).
+- Hay que cargar las variables de entorno en el panel de Render, con `NODE_ENV=production`.
+- En producción, si falta `JWT_SECRET`, `DATABASE_URL` o `DIRECT_URL`, el servidor no arranca y muestra qué variables faltan.
 
 **Variables de entorno**
 
 | Variable | Para qué sirve |
 |---|---|
-| `PORT` | Puerto donde corre la API. |
-| `NODE_ENV` | Entorno (`development` o `production`). |
+| `PORT` | Puerto donde corre la API. Render lo asigna solo. |
+| `NODE_ENV` | Entorno (`development` o `production`). En `production` se exige que existan `JWT_SECRET`, `DATABASE_URL` y `DIRECT_URL`. |
 | `DATABASE_URL` | Conexión a la base que usa la app (en Supabase, la del pooler, puerto 6543). |
 | `DIRECT_URL` | Conexión directa que usa Prisma para las migraciones (en Supabase, puerto 5432). |
 | `JWT_SECRET` | Clave para firmar los tokens. |
 | `JWT_EXPIRES_IN` | Tiempo de vida del token, por ejemplo `8h`. |
-| `CORS_ORIGIN` | URL del frontend que puede llamar a la API. |
+| `CORS_ORIGIN` | URLs del frontend que pueden llamar a la API, separadas por coma. Ejemplo: `http://localhost:3002,https://mi-app.vercel.app`. Solo esos orígenes son permitidos. |
 | `SEED_ADMIN_EMAIL` | Correo del administrador que crea el seed. |
 | `SEED_ADMIN_PASSWORD` | Contraseña del administrador que crea el seed. |
 | `SEED_DEMO_PASSWORD` | Contraseña de los usuarios demo. Es opcional; si no está, se usa `SEED_ADMIN_PASSWORD`. |
@@ -372,7 +395,7 @@ node scripts/probar-admin.js
 
 Necesitan haber corrido antes el seed. Cada script muestra qué pruebas pasaron y cuáles fallaron.
 
-> **Advertencia:** los scripts crean y borran datos en la base que está configurada en el `.env`. No los corras contra una base con datos reales. `probar-espacios.js`, `probar-reservas.js` y `probar-admin.js` borran al final lo que crearon; `probar-auth.js` deja en la base dos usuarios de prueba por cada corrida (`prueba.<número>@campus.edu` y `bloqueo.<número>@campus.edu`).
+> **Advertencia:** los scripts crean y borran datos en la base que está configurada en el `.env`. No los corras contra una base con datos reales. Los cuatro borran al final lo que crearon; no tocan al ADMIN ni a los usuarios demo.
 
 ## Estado del proyecto
 
@@ -381,8 +404,9 @@ Necesitan haber corrido antes el seed. Cada script muestra qué pruebas pasaron 
 - Backend completo: autenticación con JWT y bloqueo por intentos, categorías, espacios, reservas con control de cruces, notificaciones, gestión de usuarios y reportes.
 - Base de datos en Supabase con migración y seed.
 - Scripts de prueba para todos los módulos.
+- Backend preparado para Render (script `build`, `engines`, CORS con varios orígenes, validación de variables en producción).
 
 **Pendiente**
 
 - Frontend en Next.js.
-- Despliegue de la API en Render, del frontend en Vercel y configuración final de Supabase.
+- Desplegar la API en Render y el frontend en Vercel.

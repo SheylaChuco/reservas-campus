@@ -1,5 +1,9 @@
 // Uso: con el servidor corriendo, `node scripts/probar-auth.js` (desde backend/)
+// Al final borra los usuarios de prueba que creó (prueba.<número> y bloqueo.<número>).
 require('dotenv').config();
+const { PrismaClient } = require('@prisma/client');
+
+const prisma = new PrismaClient();
 
 const BASE = `http://localhost:${process.env.PORT || 3000}/api`;
 const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL;
@@ -117,10 +121,28 @@ async function main() {
 
   const pasaron = resultados.filter((r) => r.ok).length;
   console.log(`\n${pasaron}/${resultados.length} pruebas pasaron`);
-  process.exit(pasaron === resultados.length ? 0 : 1);
+  return pasaron === resultados.length;
 }
 
-main().catch((e) => {
-  console.error('Error ejecutando las pruebas:', e.message);
-  process.exit(1);
-});
+// Borra solo los correos exactos creados en esta corrida (nunca el ADMIN ni los usuarios demo).
+async function limpiar() {
+  const correos = [estudiante.correo, bloqueo.correo, `corta.${sufijo}@campus.edu`];
+  const usuarios = await prisma.usuario.findMany({ where: { correo: { in: correos } }, select: { id: true } });
+  const ids = usuarios.map((u) => u.id);
+  await prisma.notificacion.deleteMany({ where: { usuarioId: { in: ids } } });
+  await prisma.reserva.deleteMany({ where: { usuarioId: { in: ids } } });
+  const { count } = await prisma.usuario.deleteMany({ where: { id: { in: ids } } });
+  console.log(`\nLimpieza: ${count} usuario(s) de prueba eliminados.`);
+}
+
+main()
+  .then(async (todoOk) => {
+    await limpiar();
+    process.exitCode = todoOk ? 0 : 1;
+  })
+  .catch(async (e) => {
+    console.error('Error ejecutando las pruebas:', e.message);
+    await limpiar().catch((err) => console.error('Error en la limpieza:', err.message));
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

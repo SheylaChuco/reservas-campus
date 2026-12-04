@@ -12,7 +12,8 @@ const { notFound, errorHandler } = require('./middlewares/errorHandler');
 
 const app = express();
 
-app.use(cors({ origin: env.CORS_ORIGIN }));
+// Solo los orígenes de CORS_ORIGIN (separados por coma) reciben el header Access-Control-Allow-Origin.
+app.use(cors({ origin: env.CORS_ORIGINS }));
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
