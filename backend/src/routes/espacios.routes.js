@@ -14,5 +14,6 @@ router.get('/:id/calendario', espacioController.calendario);
 router.post('/', permitirRoles('ADMIN'), espacioController.crear);
 router.put('/:id', permitirRoles('ADMIN'), espacioController.actualizar);
 router.patch('/:id/desactivar', permitirRoles('ADMIN'), espacioController.desactivar);
+router.patch('/:id/activar', permitirRoles('ADMIN'), espacioController.activar);
 
 module.exports = router;

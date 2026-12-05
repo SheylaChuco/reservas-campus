@@ -29,4 +29,8 @@ const calendario = asyncHandler(async (req, res) => {
   res.json(await espacioService.calendario(req.usuario, req.params.id, req.query));
 });
 
-module.exports = { listar, obtener, crear, actualizar, desactivar, disponibilidad, calendario };
+const activar = asyncHandler(async (req, res) => {
+  res.json(await espacioService.activar(req.params.id));
+});
+
+module.exports = { listar, obtener, crear, actualizar, desactivar, activar, disponibilidad, calendario };

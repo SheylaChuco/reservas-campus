@@ -8,4 +8,8 @@ function buscarPorId(id) {
   return prisma.rol.findUnique({ where: { id } });
 }
 
-module.exports = { buscarPorNombre, buscarPorId };
+function listar() {
+  return prisma.rol.findMany({ select: { id: true, nombre: true }, orderBy: { id: 'asc' } });
+}
+
+module.exports = { buscarPorNombre, buscarPorId, listar };

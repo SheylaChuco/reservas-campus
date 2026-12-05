@@ -6,6 +6,7 @@ const categoriasRoutes = require('./routes/categorias.routes');
 const espaciosRoutes = require('./routes/espacios.routes');
 const reservasRoutes = require('./routes/reservas.routes');
 const usuariosRoutes = require('./routes/usuarios.routes');
+const rolesRoutes = require('./routes/roles.routes');
 const notificacionesRoutes = require('./routes/notificaciones.routes');
 const reportesRoutes = require('./routes/reportes.routes');
 const { notFound, errorHandler } = require('./middlewares/errorHandler');
@@ -25,6 +26,7 @@ app.use('/api/categorias', categoriasRoutes);
 app.use('/api/espacios', espaciosRoutes);
 app.use('/api/reservas', reservasRoutes);
 app.use('/api/usuarios', usuariosRoutes);
+app.use('/api/roles', rolesRoutes);
 app.use('/api/notificaciones', notificacionesRoutes);
 app.use('/api/reportes', reportesRoutes);
 

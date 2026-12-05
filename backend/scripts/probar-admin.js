@@ -294,6 +294,50 @@ async function main() {
     }
   });
 
+  // ---------- Roles ----------
+  await prueba('GET /roles como ADMIN -> 200 con los 3 roles', async () => {
+    const r = await api('GET', '/roles', null, admin.token);
+    esperar(r, 200);
+    const nombres = r.data.map((x) => x.nombre).sort().join(',');
+    if (nombres !== 'ADMIN,ENCARGADO,ESTUDIANTE') throw new Error(`roles: ${nombres}`);
+    if (r.data.some((x) => typeof x.id !== 'number')) throw new Error('falta el id');
+  });
+
+  await prueba('GET /roles como ESTUDIANTE -> 403', async () => {
+    esperar(await api('GET', '/roles', null, estudiante.token), 403);
+  });
+
+  // ---------- Reactivar espacios ----------
+  await prueba('PATCH /espacios/:id/activar reactiva un espacio desactivado -> 200 activo=true', async () => {
+    const inactivo = await prisma.espacio.create({
+      data: { nombre: `Inactivo ${sufijo}`, categoriaId: categoria.id, encargadoId: encargado.usuario.id, capacidad: 5, ubicacion: 'Pruebas', activo: false },
+    });
+    creados.espacios.push(inactivo.id);
+    esperar(await api('PATCH', `/espacios/${inactivo.id}/activar`, null, estudiante.token), 403);
+    const r = await api('PATCH', `/espacios/${inactivo.id}/activar`, null, admin.token);
+    esperar(r, 200);
+    if (r.data.activo !== true) throw new Error('el espacio sigue inactivo');
+  });
+
+  await prueba('PATCH /espacios/:id/activar con encargado que ya no es ENCARGADO -> 409', async () => {
+    const huerfano = await prisma.espacio.create({
+      data: { nombre: `Huérfano ${sufijo}`, categoriaId: categoria.id, encargadoId: estudiante.usuario.id, capacidad: 5, ubicacion: 'Pruebas', activo: false },
+    });
+    creados.espacios.push(huerfano.id);
+    esperar(await api('PATCH', `/espacios/${huerfano.id}/activar`, null, admin.token), 409);
+  });
+
+  await prueba('PATCH /espacios/999999999/activar -> 404', async () => {
+    esperar(await api('PATCH', '/espacios/999999999/activar', null, admin.token), 404);
+  });
+
+  await prueba('GET /usuarios trae bloqueadoHasta y no trae password', async () => {
+    const r = await api('GET', '/usuarios?limit=50', null, admin.token);
+    esperar(r, 200);
+    if (r.data.data.some((u) => !('bloqueadoHasta' in u))) throw new Error('falta bloqueadoHasta');
+    if (r.data.data.some((u) => 'password' in u)) throw new Error('viene el password');
+  });
+
   const pasaron = resultados.filter((r) => r.ok).length;
   console.log(`\n${pasaron}/${resultados.length} pruebas pasaron`);
   return pasaron === resultados.length;

@@ -122,6 +122,24 @@ async function disponibilidad(idParam, fechaTexto) {
   };
 }
 
+// Vuelve a activar un espacio desactivado. Su encargado debe seguir siendo un ENCARGADO activo;
+// si no, primero hay que editar el espacio y asignarle otro.
+async function activar(idParam) {
+  const id = parsearId(idParam);
+  const espacio = await obtenerOFallar(id);
+  if (espacio.activo) return espacio;
+
+  const encargado = await usuarioRepository.buscarPorId(espacio.encargadoId);
+  if (!encargado || !encargado.activo || encargado.rol.nombre !== 'ENCARGADO') {
+    throw new AppError(
+      409,
+      'No se puede reactivar: el encargado del espacio ya no es un ENCARGADO activo. Edita el espacio y asígnale otro encargado primero.',
+    );
+  }
+
+  return espacioRepository.actualizar(id, { activo: true });
+}
+
 const MAX_DIAS_CALENDARIO = 62;
 const MS_POR_DIA = 24 * 60 * 60 * 1000;
 
@@ -156,4 +174,4 @@ async function calendario(usuario, idParam, query = {}) {
   };
 }
 
-module.exports = { listar, obtener, crear, actualizar, desactivar, disponibilidad, calendario };
+module.exports = { listar, obtener, crear, actualizar, desactivar, activar, disponibilidad, calendario };
