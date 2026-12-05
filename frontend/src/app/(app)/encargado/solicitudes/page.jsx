@@ -1,4 +1,4 @@
-import { EncabezadoPagina } from "@/components/comun/EncabezadoPagina";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { ListaSolicitudes } from "@/components/reservas/ListaSolicitudes";
 
 export const metadata = {
@@ -9,7 +9,7 @@ export const metadata = {
 export default function SolicitudesPage() {
   return (
     <section className="animate-fade-in">
-      <EncabezadoPagina
+      <PageHeader
         titulo="Solicitudes"
         descripcion="Reservas pendientes de los espacios a tu cargo, de la más próxima a la más lejana."
       />

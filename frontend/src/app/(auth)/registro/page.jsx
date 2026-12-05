@@ -9,15 +9,15 @@ export const metadata = {
 
 export default function RegistroPage() {
   return (
-    <Card className="shadow-md">
-      <CardHeader>
-        <CardTitle className="text-2xl">Crear cuenta</CardTitle>
-        <CardDescription>Regístrate como estudiante para reservar espacios.</CardDescription>
+    <Card className="gap-5 rounded-2xl py-8 shadow-elevado">
+      <CardHeader className="px-6 sm:px-8">
+        <CardTitle className="text-2xl font-bold tracking-tight">Crear cuenta</CardTitle>
+        <CardDescription>Regístrate en Openspace como estudiante para reservar espacios.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-6 sm:px-8">
         <RegistroForm />
       </CardContent>
-      <CardFooter className="justify-center text-sm text-muted-foreground">
+      <CardFooter className="justify-center px-6 pt-2 text-sm text-muted-foreground sm:px-8">
         ¿Ya tienes cuenta?&nbsp;
         <Link href="/login" className="font-semibold text-primary-strong underline-offset-4 hover:underline">
           Inicia sesión

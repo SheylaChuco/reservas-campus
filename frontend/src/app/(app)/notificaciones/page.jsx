@@ -1,4 +1,4 @@
-import { EncabezadoPagina } from "@/components/comun/EncabezadoPagina";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { ListaNotificaciones } from "@/components/notificaciones/ListaNotificaciones";
 
 export const metadata = {
@@ -9,7 +9,7 @@ export const metadata = {
 export default function NotificacionesPage() {
   return (
     <section className="animate-fade-in">
-      <EncabezadoPagina
+      <PageHeader
         titulo="Notificaciones"
         descripcion="Toca una notificación para marcarla como leída e ir a la pantalla relacionada."
       />

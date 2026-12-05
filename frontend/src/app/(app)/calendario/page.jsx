@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EncabezadoPagina } from "@/components/comun/EncabezadoPagina";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { VistaCalendario } from "@/components/calendario/VistaCalendario";
 
 export const metadata = {
@@ -11,7 +11,7 @@ export const metadata = {
 export default function CalendarioPage() {
   return (
     <section className="animate-fade-in">
-      <EncabezadoPagina titulo="Calendario" descripcion="Horarios ya ocupados de cada espacio del campus." />
+      <PageHeader titulo="Calendario" descripcion="Horarios ya ocupados de cada espacio del campus." />
       {/* useSearchParams necesita un Suspense para que la página se pueda prerenderizar. */}
       <Suspense fallback={<Skeleton className="h-[720px] w-full rounded-xl" />}>
         <VistaCalendario />

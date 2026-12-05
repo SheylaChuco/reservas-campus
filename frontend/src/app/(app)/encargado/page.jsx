@@ -1,4 +1,5 @@
-import { EncabezadoPagina } from "@/components/comun/EncabezadoPagina";
+import { AccesosRapidos } from "@/components/panel/AccesosRapidos";
+import { BienvenidaPanel } from "@/components/panel/BienvenidaPanel";
 import { ResumenEncargado } from "@/components/panel/ResumenEncargado";
 
 export const metadata = {
@@ -8,9 +9,10 @@ export const metadata = {
 
 export default function Panel() {
   return (
-    <section className="animate-fade-in">
-      <EncabezadoPagina titulo="Panel" descripcion="Resumen de tu actividad en el sistema de reservas." />
+    <>
+      <BienvenidaPanel accion={{ href: "/encargado/solicitudes", etiqueta: "Ver solicitudes", icono: "Inbox" }} />
       <ResumenEncargado />
-    </section>
+      <AccesosRapidos />
+    </>
   );
 }

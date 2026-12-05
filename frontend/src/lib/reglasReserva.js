@@ -60,3 +60,26 @@ export function duracionMinutos(horaInicio, horaFin) {
 export function minutosComoDuracion(minutos) {
   return `${minutosAHora(minutos)}:00`;
 }
+
+/**
+ * Revisa un horario con las reglas de duración y horario. Devuelve el mensaje del primer
+ * problema o null si es válido. (El backend vuelve a validar; esto es para avisar en vivo).
+ */
+export function problemaDeHorario(horaInicio, horaFin) {
+  if (!horaInicio || !horaFin) return null;
+  if (horaFin <= horaInicio) return "La hora de fin debe ser posterior a la de inicio.";
+  const duracion = duracionMinutos(horaInicio, horaFin);
+  if (duracion < DURACION_MIN_MINUTOS) {
+    return `La reserva debe durar como mínimo ${formatearDuracion(DURACION_MIN_MINUTOS)}.`;
+  }
+  if (duracion > DURACION_MAX_MINUTOS) {
+    return `La reserva puede durar como máximo ${formatearDuracion(DURACION_MAX_MINUTOS)}; ahora dura ${formatearDuracion(duracion)}.`;
+  }
+  if (horaEnMinutos(horaInicio) % INTERVALO_MINUTOS || horaEnMinutos(horaFin) % INTERVALO_MINUTOS) {
+    return `Las horas deben ir en bloques de ${formatearDuracion(INTERVALO_MINUTOS)}.`;
+  }
+  if (horaInicio < HORA_APERTURA || horaFin > HORA_CIERRE) {
+    return `El horario debe estar entre ${HORA_APERTURA} y ${HORA_CIERRE}.`;
+  }
+  return null;
+}

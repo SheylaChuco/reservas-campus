@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# imágenes originales pesadas (se optimizan con npm run optimizar:imagenes)
+/imagenes-originales/

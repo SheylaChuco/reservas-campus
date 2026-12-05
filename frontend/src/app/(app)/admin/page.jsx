@@ -1,16 +1,18 @@
-import { EncabezadoPagina } from "@/components/comun/EncabezadoPagina";
-import { TarjetaBienvenida } from "@/components/panel/TarjetaBienvenida";
+import { AccesosRapidos } from "@/components/panel/AccesosRapidos";
+import { BienvenidaPanel } from "@/components/panel/BienvenidaPanel";
+import { ResumenAdmin } from "@/components/panel/ResumenAdmin";
 
 export const metadata = {
   title: "Panel del administrador",
-  description: "Desde aquí vas a poder gestionar espacios, categorías, usuarios y ver los reportes del campus.",
+  description: "Resumen de espacios, usuarios, reservas pendientes y notificaciones del campus.",
 };
 
 export default function Panel() {
   return (
-    <section className="animate-fade-in">
-      <EncabezadoPagina titulo="Panel" descripcion="Resumen de tu actividad en el sistema de reservas." />
-      <TarjetaBienvenida texto="Desde aquí vas a poder gestionar espacios, categorías, usuarios y ver los reportes del campus." />
-    </section>
+    <>
+      <BienvenidaPanel accion={{ href: "/admin/reportes", etiqueta: "Ver reportes", icono: "BarChart3" }} />
+      <ResumenAdmin />
+      <AccesosRapidos />
+    </>
   );
 }

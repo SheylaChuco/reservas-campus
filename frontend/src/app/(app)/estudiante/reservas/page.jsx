@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EncabezadoPagina } from "@/components/comun/EncabezadoPagina";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { MisReservas } from "@/components/reservas/MisReservas";
 
 export const metadata = {
@@ -12,14 +12,14 @@ export const metadata = {
 export default function MisReservasPage() {
   return (
     <section className="animate-fade-in">
-      <EncabezadoPagina titulo="Mis reservas" descripcion="Revisa el estado de tus solicitudes y cancela las que ya no necesites.">
+      <PageHeader titulo="Mis reservas" descripcion="Revisa el estado de tus solicitudes y cancela las que ya no necesites.">
         <Button asChild>
           <Link href="/estudiante/reservas/nueva">
             <CalendarPlus aria-hidden="true" />
             Nueva reserva
           </Link>
         </Button>
-      </EncabezadoPagina>
+      </PageHeader>
       <MisReservas />
     </section>
   );

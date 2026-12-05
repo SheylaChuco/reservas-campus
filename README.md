@@ -156,7 +156,7 @@ Sin sesión solo se puede registrar (`POST /api/auth/register`) e iniciar sesió
 |---|---|
 | ESTUDIANTE | Ver categorías, espacios y su disponibilidad. Crear reservas. Ver sus reservas. Cancelar sus reservas aprobadas que aún no empiezan. Ver y marcar sus notificaciones. |
 | ENCARGADO | Ver categorías, espacios y su disponibilidad. Ver las reservas pendientes de los espacios que encarga. Aprobar o rechazar reservas de sus espacios. Ver reportes solo de sus espacios. Ver y marcar sus notificaciones. |
-| ADMIN | Crear y editar categorías. Crear, editar y desactivar espacios. Listar y crear usuarios, cambiarles el rol y activarlos o desactivarlos. Ver todas las reservas pendientes (solo lectura, no puede aprobar ni rechazar). Ver reportes de todo el campus. Ver y marcar sus notificaciones. |
+| ADMIN | Crear y editar categorías. Crear, editar, desactivar y reactivar espacios. Listar y crear usuarios, cambiarles el rol y activarlos o desactivarlos. Ver todas las reservas pendientes (solo lectura, no puede aprobar ni rechazar). Ver reportes de todo el campus. Ver y marcar sus notificaciones. |
 
 El ADMIN y el ENCARGADO no pueden crear reservas.
 
@@ -200,6 +200,7 @@ Cada cambio crea una notificación: al encargado cuando hay una nueva solicitud 
 
 - Los espacios no se borran, se desactivan.
 - No se puede desactivar un espacio que tiene reservas PENDIENTE o APROBADA desde hoy en adelante (409).
+- Para reactivar un espacio, su encargado debe seguir siendo un ENCARGADO activo; si no, primero se edita el espacio y se le asigna otro (409).
 - El encargado de un espacio debe ser un usuario activo con rol ENCARGADO.
 
 **Cuentas**
@@ -247,15 +248,17 @@ Todas las rutas empiezan con `/api`. Las que piden un rol necesitan el header `A
 | POST | `/api/espacios` | ADMIN | Crea un espacio. Body: `nombre`, `categoriaId`, `encargadoId`, `capacidad`, `ubicacion`, `descripcion` (opcional). |
 | PUT | `/api/espacios/:id` | ADMIN | Edita un espacio (mismos campos que al crear). |
 | PATCH | `/api/espacios/:id/desactivar` | ADMIN | Desactiva el espacio si no tiene reservas futuras. |
+| PATCH | `/api/espacios/:id/activar` | ADMIN | Vuelve a activar un espacio desactivado (409 si su encargado ya no es un ENCARGADO activo). |
 
 **Usuarios**
 
 | Método | Ruta | Rol | Descripción |
 |---|---|---|---|
-| GET | `/api/usuarios` | ADMIN | Lista paginada con el rol. Filtros: `?q=` (nombre o correo), `?rolId=`, `?activo=true\|false`. |
+| GET | `/api/usuarios` | ADMIN | Lista paginada con el rol y `bloqueadoHasta` (sin `password`). Filtros: `?q=` (nombre o correo), `?rolId=`, `?activo=true\|false`. |
 | POST | `/api/usuarios` | ADMIN | Crea un usuario. Body: `nombre`, `correo`, `password`, `rolId`. |
 | PATCH | `/api/usuarios/:id/rol` | ADMIN | Cambia el rol. Body: `rolId`. |
 | PATCH | `/api/usuarios/:id/estado` | ADMIN | Activa o desactiva. Body: `activo`. Al activar, reinicia los intentos fallidos y el bloqueo. |
+| GET | `/api/roles` | ADMIN | Lista de roles `{ id, nombre }`. |
 
 **Reservas**
 
@@ -385,6 +388,8 @@ El seed crea estos usuarios:
 
 Las contraseñas no están en el código. La del admin es `SEED_ADMIN_PASSWORD` y la de los usuarios demo es `SEED_DEMO_PASSWORD` (o la del admin si esa variable no existe). El seed se puede correr varias veces sin duplicar datos y no cambia la contraseña de un usuario que ya existe.
 
+**Datos de demostración (opcional):** desde `backend/`, `npm run seed:demo` crea unas 40 reservas de ejemplo (últimos 6 meses y próximos 15 días, con motivo que empieza con `[demo]`) y 3 estudiantes demo más (`estudiante2@campus.test` a `estudiante4@campus.test`, con la contraseña demo) para que los reportes y el calendario tengan datos; no duplica si ya existen. `npm run seed:demo:limpiar` borra solo esas reservas, sus notificaciones y esos estudiantes extra.
+
 ## Pruebas
 
 En `backend/scripts/` hay cuatro scripts que prueban la API con `fetch`:
@@ -394,7 +399,7 @@ En `backend/scripts/` hay cuatro scripts que prueban la API con `fetch`:
 | `probar-auth.js` | Registro, inicio de sesión, bloqueo por intentos fallidos y `/auth/me`. |
 | `probar-espacios.js` | Categorías, espacios, disponibilidad, calendario y desactivación. |
 | `probar-reservas.js` | Crear, aprobar, rechazar y cancelar reservas, reglas de duración y horario, cruces de horario y notificaciones. |
-| `probar-admin.js` | Gestión de usuarios, notificaciones y reportes. |
+| `probar-admin.js` | Gestión de usuarios, roles, reactivación de espacios, notificaciones y reportes. |
 
 Para correrlos, deja el servidor encendido en una terminal y en otra ejecuta:
 

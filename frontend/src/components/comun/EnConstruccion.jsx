@@ -1,12 +1,12 @@
 import { Hammer } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { EncabezadoPagina } from "@/components/comun/EncabezadoPagina";
+import { PageHeader } from "@/components/layout/PageHeader";
 
 // Pantalla provisional para las rutas que todavía no están hechas.
 export function EnConstruccion({ titulo }) {
   return (
     <section className="animate-fade-in">
-      <EncabezadoPagina titulo={titulo} />
+      <PageHeader titulo={titulo} />
       <Card>
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
           <span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-strong">

@@ -5,14 +5,15 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Paleta (valores de Tailwind v4 en OKLCH):
+  Identidad "Openspace". Paleta (valores de Tailwind v4 en OKLCH):
   - primario teal-600, hover teal-700, fondos suaves teal-50 / teal-100
-  - fondo general gray-50, tarjetas blancas, texto gray-800
+  - fondo general gris muy claro, tarjetas blancas, texto gray-800 (nunca negro)
+  - barra lateral teal-950
 */
 :root {
   --radius: 0.75rem;
 
-  --background: oklch(98.5% 0.002 247.839); /* gray-50 */
+  --background: oklch(98.2% 0.003 197); /* gris muy claro con un toque teal */
   --foreground: oklch(27.8% 0.033 256.848); /* gray-800 */
 
   --card: oklch(100% 0 0);
@@ -39,6 +40,7 @@
   --destructive: oklch(57.7% 0.245 27.325); /* red-600 */
 
   --border: oklch(92.8% 0.006 264.531); /* gray-200 */
+  --border-suave: oklch(94.5% 0.005 220);
   --input: oklch(87.2% 0.01 258.338); /* gray-300 */
   --ring: oklch(60% 0.118 184.704); /* teal-600 */
 }
@@ -75,9 +77,25 @@
   --color-ring: var(--ring);
 }
 
-/* Animación de aparición al cargar las páginas: clase animate-fade-in */
+/* Sombras suaves y animaciones reutilizables. */
 @theme {
+  --shadow-suave: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 16px -6px rgb(16 24 40 / 0.08);
+  --shadow-elevado: 0 2px 6px rgb(16 24 40 / 0.05), 0 16px 32px -12px rgb(15 118 110 / 0.22);
+
+  /* animate-fade-in: aparición corta. animate-entrada: aparece y sube un poco. */
   --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-entrada: entrada 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+
+  @keyframes entrada {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 
   @keyframes fade-in {
     from {
@@ -88,6 +106,31 @@
       opacity: 1;
       transform: none;
     }
+  }
+}
+
+/* Hijos que entran uno tras otro (listas y grillas de tarjetas). */
+@utility entrada-escalonada {
+  & > * {
+    animation: var(--animate-entrada);
+  }
+  & > *:nth-child(2) { animation-delay: 60ms; }
+  & > *:nth-child(3) { animation-delay: 120ms; }
+  & > *:nth-child(4) { animation-delay: 180ms; }
+  & > *:nth-child(5) { animation-delay: 240ms; }
+  & > *:nth-child(6) { animation-delay: 300ms; }
+  & > *:nth-child(7) { animation-delay: 360ms; }
+  & > *:nth-child(n + 8) { animation-delay: 420ms; }
+}
+
+/* Elevación suave al pasar el mouse (tarjetas y botones). */
+@utility elevar {
+  transition-property: transform, box-shadow, border-color, background-color;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-elevado);
   }
 }
 
@@ -200,5 +243,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* Sin desplazamientos al pasar el mouse. */
+  .elevar:hover,
+  .entrada-escalonada > * {
+    transform: none !important;
   }
 }

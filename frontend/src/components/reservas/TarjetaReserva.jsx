@@ -1,6 +1,7 @@
 import { CalendarDays, Clock, MapPin, MessageSquareText, User } from "lucide-react";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { EstadoBadge } from "@/components/comun/EstadoBadge";
+import { EspacioImagen } from "@/components/espacios/EspacioImagen";
 import { formatearFechaLarga, formatearHorario } from "@/lib/fechas";
 
 function Dato({ icono: Icono, etiqueta, children }) {
@@ -18,20 +19,26 @@ function Dato({ icono: Icono, etiqueta, children }) {
 /**
  * Tarjeta de una reserva tal como la devuelve el API.
  * `mostrarSolicitante` muestra el estudiante (viene en /reservas/pendientes) y `acciones` los botones.
+ * `categoria` (nombre) elige la miniatura del espacio; sin ella se usa la foto genérica.
  */
-export function TarjetaReserva({ reserva, mostrarSolicitante = false, acciones }) {
+export function TarjetaReserva({ reserva, categoria, mostrarSolicitante = false, acciones }) {
   const { espacio, usuario, fecha, horaInicio, horaFin, motivo, estado, motivoRechazo } = reserva;
 
   return (
-    <Card className="animate-fade-in gap-4 transition-shadow duration-200 hover:shadow-md">
+    <Card className="elevar animate-fade-in gap-4 hover:border-primary-softer">
       <CardHeader>
-        <CardTitle className="text-lg">{espacio?.nombre}</CardTitle>
-        {espacio?.ubicacion && (
-          <CardDescription className="flex items-center gap-1.5">
-            <MapPin className="size-3.5" aria-hidden="true" />
-            {espacio.ubicacion}
-          </CardDescription>
-        )}
+        <div className="flex items-center gap-4">
+          <EspacioImagen categoria={categoria} className="size-14 shrink-0 rounded-xl shadow-sm" sizes="56px" degradado={false} />
+          <div className="min-w-0 space-y-1.5">
+            <CardTitle className="text-lg leading-snug">{espacio?.nombre}</CardTitle>
+            {espacio?.ubicacion && (
+              <CardDescription className="flex items-center gap-1.5">
+                <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{espacio.ubicacion}</span>
+              </CardDescription>
+            )}
+          </div>
+        </div>
         <CardAction>
           <EstadoBadge estado={estado} />
         </CardAction>

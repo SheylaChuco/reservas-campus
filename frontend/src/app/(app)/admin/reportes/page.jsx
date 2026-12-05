@@ -1,10 +1,16 @@
-import { EnConstruccion } from "@/components/comun/EnConstruccion";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { ReportesCliente } from "@/components/reportes/ReportesCliente";
 
 export const metadata = {
   title: "Reportes",
-  description: "Estadísticas de uso de todo el campus.",
+  description: "Estadísticas de uso de los espacios de todo el campus.",
 };
 
 export default function ReportesPage() {
-  return <EnConstruccion titulo="Reportes" />;
+  return (
+    <section className="animate-fade-in">
+      <PageHeader titulo="Reportes" descripcion="Todo el campus: estadísticas de las reservas de todos los espacios." />
+      <ReportesCliente />
+    </section>
+  );
 }

@@ -135,3 +135,11 @@ export function tiempoRelativo(iso, ahora = new Date()) {
   if (dia === ayer) return `ayer a las ${hora}`;
   return `${formatearFechaLarga(dia)}, ${hora}`;
 }
+
+/** "Buenos días" (5:00–11:59), "Buenas tardes" (12:00–18:59) o "Buenas noches", según la hora de Lima. */
+export function saludoSegunHora() {
+  const hora = Number(horaActualTexto().slice(0, 2));
+  if (hora >= 5 && hora < 12) return "Buenos días";
+  if (hora >= 12 && hora < 19) return "Buenas tardes";
+  return "Buenas noches";
+}

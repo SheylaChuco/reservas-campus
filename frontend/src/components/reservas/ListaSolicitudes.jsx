@@ -12,6 +12,7 @@ import { Paginacion } from "@/components/comun/Paginacion";
 import { TarjetaReserva } from "@/components/reservas/TarjetaReserva";
 import { RechazarDialog } from "@/components/reservas/RechazarDialog";
 import { useCarga } from "@/hooks/useCarga";
+import { useCategoriasDeEspacios } from "@/hooks/useCategoriasDeEspacios";
 import { formatearFechaLarga, formatearHorario } from "@/lib/fechas";
 import { aprobarReserva, listarPendientes, rechazarReserva } from "@/lib/reservas";
 
@@ -27,6 +28,7 @@ function describir(reserva) {
  */
 export function ListaSolicitudes({ soloLectura = false }) {
   const [page, setPage] = useState(1);
+  const categoriaDe = useCategoriasDeEspacios();
   const { datos, cargando, vigente, error, recargar } = useCarga(String(page), (signal) =>
     listarPendientes({ page, limit: POR_PAGINA, signal }),
   );
@@ -84,6 +86,7 @@ export function ListaSolicitudes({ soloLectura = false }) {
             <li key={reserva.id}>
               <TarjetaReserva
                 reserva={reserva}
+                categoria={categoriaDe.get(reserva.espacio.id)}
                 mostrarSolicitante
                 acciones={
                   !soloLectura && (

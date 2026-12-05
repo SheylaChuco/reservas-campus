@@ -11,10 +11,11 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata = {
   title: {
-    default: "Reservas de espacios del campus",
-    template: "%s | Reservas del campus",
+    default: "Openspace",
+    template: "%s | Openspace",
   },
-  description: "Reserva aulas, laboratorios, auditorios y canchas del campus.",
+  description: "Reservas de espacios del campus",
+  applicationName: "Openspace",
 };
 
 export const viewport = {

@@ -1,10 +1,10 @@
-import { EnConstruccion } from "@/components/comun/EnConstruccion";
+import { GestionCategorias } from "@/components/admin/GestionCategorias";
 
 export const metadata = {
   title: "Categorías",
-  description: "Gestiona las categorías de espacios.",
+  description: "Administra las categorías de espacios.",
 };
 
 export default function CategoriasPage() {
-  return <EnConstruccion titulo="Categorías" />;
+  return <GestionCategorias />;
 }

@@ -13,6 +13,7 @@ import { ListaSkeleton } from "@/components/comun/ListaSkeleton";
 import { Paginacion } from "@/components/comun/Paginacion";
 import { TarjetaReserva } from "@/components/reservas/TarjetaReserva";
 import { useCarga } from "@/hooks/useCarga";
+import { useCategoriasDeEspacios } from "@/hooks/useCategoriasDeEspacios";
 import { ESTADOS_RESERVA } from "@/lib/estados";
 import { formatearFechaLarga, formatearHorario, yaPaso } from "@/lib/fechas";
 import { cancelarReserva, listarMisReservas } from "@/lib/reservas";
@@ -32,6 +33,7 @@ function textoVacio(estado) {
 export function MisReservas() {
   const [estado, setEstado] = useState(TODAS);
   const [page, setPage] = useState(1);
+  const categoriaDe = useCategoriasDeEspacios();
 
   const { datos, cargando, vigente, error, recargar } = useCarga(`${estado}|${page}`, (signal) =>
     listarMisReservas({ estado: estado === TODAS ? undefined : estado, page, limit: POR_PAGINA, signal }),
@@ -86,6 +88,7 @@ export function MisReservas() {
               <li key={reserva.id}>
                 <TarjetaReserva
                   reserva={reserva}
+                  categoria={categoriaDe.get(reserva.espacio.id)}
                   acciones={
                     cancelable && (
                       <ConfirmarDialog
